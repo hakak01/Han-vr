@@ -222,8 +222,8 @@ fps estimate (desktop CPU of this run; I test on the Quest): "Full fist" animate
 
 | view | JS ms per frame: mean / 95th pct / max | draw calls | triangles | pass |
 |---|---|---|---|---|
-| present | 4.11 / 9.70 / 14.2 | 413 | 363702 | PASS |
-| realistic | 3.67 / 9.40 / 11.6 | 413 | 363702 | PASS |
-| cadaver | 3.48 / 8.70 / 12.9 | 413 | 363702 | PASS |
+| present | 3.56 / 11.70 / 23.1 | 413 | 363702 | PASS |
+| realistic | 4.04 / 9.90 / 13.1 | 413 | 363702 | PASS |
+| cadaver | 3.43 / 8.50 / 15.7 | 413 | 363702 | PASS |
 
 E4 failed: MCP collateral ligament thumb side B: length MCP 0 -> 50 (mm); MCP collateral ligament index side A: length MCP 0 -> 90 (mm); MCP collateral ligament middle side A: length MCP 0 -> 90 (mm); MCP collateral ligament middle side B: length MCP 0 -> 90 (mm); MCP collateral ligament ring side A: length MCP 0 -> 90 (mm); MCP collateral ligament ring side B: length MCP 0 -> 90 (mm); MCP collateral ligament little side A: length MCP 0 -> 90 (mm); MCP collateral ligament little side B: length MCP 0 -> 90 (mm); preset Full fist; preset Hook fist; preset Straight fist; preset Intrinsic plus; preset Claw (intr. minus); preset Tip pinch; preset Key pinch; preset Finkelstein; preset Phalen; preset Reverse Phalen; preset Dart-thrower's; preset Pronation-supination; preset Kapandji 4

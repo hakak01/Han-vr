@@ -66,16 +66,27 @@ export class Cables {
 
   // M: array of THREE.Matrix4 (skin-joint order); pose: anatomical degrees
   update(M, pose) {
-    this.E = M.map((m) => m.elements); this.pose = pose;
-    const P = this.prev, ch = this.changed = this.E.map((e, j) => !P || e.some((x, k) => x !== P[j][k]));
-    this.prev = this.E.map((e) => e.slice());
+    const ch = this.begin(M, pose);
     for (const c of this.order) {
       c.fresh = c.common ? c.members.some((m) => this.byId.get(m).fresh) : c.deps.some((j) => ch[j]);
       if (c.fresh) this.cable(c);
     }
     const tr = this.trees.trees.filter((T) => T.mem.some((c) => c.fresh));   // a tree is solved as a whole
     for (const T of tr) for (const c of T.mem) if (!c.fresh) { this.cable(c); c.fresh = true; }
+    this.solveTrees(tr);
+    this.sumMuscles();
+  }
+  // the steps of update(), also run one by one by js/spread.js (overlay mode: work spread over several frames)
+  begin(M, pose) {
+    this.E = M.map((m) => m.elements); this.pose = pose;
+    const P = this.prev, ch = this.changed = this.E.map((e, j) => !P || e.some((x, k) => x !== P[j][k]));
+    this.prev = this.E.map((e) => e.slice());
+    return ch;
+  }
+  solveTrees(tr) {
     if (tr.length) { this.trees.update(tr); for (const T of tr) for (const c of T.mem) { tangents(c.Pp, c.n, c.T); arclen(c.Pp, c.n, c.sAt); } }
+  }
+  sumMuscles() {
     this.muscle = {};
     for (const c of this.list) if (c.kind === 'tendon' && !c.common) (this.muscle[c.muscle] ||= []).push(c.dT);
     for (const k in this.muscle) this.muscle[k] = this.muscle[k].reduce((a, b) => a + b, 0) / this.muscle[k].length;
