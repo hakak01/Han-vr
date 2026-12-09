@@ -1,28 +1,29 @@
-# PROGRESS (updated 2026-11-25)
+# PROGRESS (updated 2026-12-09)
 
 ## Done
-- Phases A-C, views, E1 rig, E2/E2b tissue binding + ARMS mechanics, E3 Move tab (git history; plan docs/MOTION.md).
-- Phase E4: `node tools/check_motion.mjs` opens the real viewer in headless Chromium (Playwright, local three 0.170.0) and writes "Phase E4" in docs/MOTION_CHECK.md (test | published | model | pass). ~2 min.
-- Fixes: median nerve + 10 digital branches glide as one elastic tree (js/nervetree.js); tendon material proximal to the musculotendinous junction shortens with the belly instead of sliding past the origin (cables.js sigma); "Full fist" thumb moved clear of the fingers.
+- Phases A-C, E1-E4 movement (docs/MOTION.md, MOTION_CHECK.md). Overlay plan saved: docs/OVERLAY.md (H1-H3).
+- Phase H1 Hand overlay: js/handtrack.js (25 WebXR joints -> 20 rig angles + ring/little cupping, Kabsch fit, one-euro, calibration); js/overlay.js (mode: bones only, forearm cut 8 cm from the wrist, label "Approximate – for learning only", fit mean/max mm, "Tracking lost" after 0.3 s, menu page: Redo calibration, nudges). Start: Tools tab > "Hand overlay (right hand, MR)" (only in VR/MR).
+- Test: `node tools/check_overlay.mjs` (+ tools/overlay_tests.js) -> docs/OVERLAY_CHECK.md: all 26 preset poses PASS, calibration PASS, JS PASS.
+- Small hooks: main.js (overlay drives the pose while on), menu.js (button + page), anatomy.js (clip mode 'custom'), move.js (keeps W). check_motion.mjs: same rows as before, only timings changed.
 
 ## Decisions
-- Excursion pass = within 25 % of ARMS scaled to our hand (user decision 2026-11-24); Wehbe shown with % difference.
-- Fist = MCP 90 / PIP 110 / DIP 80 (joints.json max), thumb MCP 50 / IP 80; "total" = wrist ext 70 + extended -> flex 80 + fist.
-- Nerve tree: springs k = area / length; area median 10, common digital 3, proper digital 1.8 mm2 (typical sizes, editable in nervetree.js). Fixed at proximal cut and fingertips. Wave only where a piece is compressed.
-- Glide marker: nerve point 20 mm proximal to its point nearest the lunate (bed rigid with the radius there).
-- Full fist thumb: CMC FE 0, AA 20, MCP 50, IP 30 (was 20/0/50/40; thumb went 1-5 mm into index/middle).
-- Tissue-in-bone pass = < 0.2 % of soft vertices newly > 1 mm inside bone (E2 rule); pulley growth < 1.5 mm.
-- fps pass = mean JS frame <= 5 ms and 95th pct <= 13.9 ms on this CPU ("Full fist" stepped at 72 Hz).
-- Tried and reverted: deep forearm tissue keeping its radius weight (linear-blend collapse made pronation worse, 1.28 -> 2.11 %).
+- Angles: tracked bone directions are turned into the model's own joint axes (exact 2-axis solve for MCP and thumb CMC; hinge angle for PIP, DIP, thumb MCP, IP) -> 0.0° error on all presets without noise.
+- Palm frame = Kabsch (Horn) fit: pass 1 wrist + MCP2-3 (rigid), passes 2-3 wrist + MCP2-5 with ring/little CMC cupping estimated (5 points only gave 16° cupping error and 12° thumb error).
+- Model points: wrist = rig.json wrist.rcs.origin (21 mm proximal to capitate centroid); MCP/PIP/DIP/CMC1/IP = rig axis centres; tips = rig landmarks; CMC2/3 estimated, not used.
+- One-euro: angles min cutoff 1 Hz, beta 0.05 per °/s -> lag 11 ms at 150°/s, 8 ms at 300°/s. Placement: centroid 1.5 Hz (beta 30 per m/s), rotation slerp 1.5 Hz + 4 per rad/s.
+- Wrist FE/RU = 0; pronation = model rest (forearm stub follows the hand). Forearm: hard cut at 8 cm (fade in H2).
+- Calibration: fingers |flex| ≤ 20°, |abd| ≤ 12°, palm facing down (cos > 0.7), 3 s; scale = mean of wrist-MCP3 and MCP2-MCP5 ratios; saved in localStorage 'hanvr.overlay.v1' with nudges (±10 mm, ±5 %).
+- Results with 2 mm noise: worst filtered angle 7.6° (DIP); joint distance 0.0 mm without noise; JS 0.20 ms mean (desktop).
 
-## Results (MOTION_CHECK.md)
-- PASS: all 6 excursions (vs ARMS; Wehbe +76/+45/-15/+61/+56/+24 %), median glide 22.0 (Wright 19.6) and 7.9 mm (9.7), tenodesis, 9 Kapandji presets.
-- FAIL: MCP collaterals shorter in flexion (8 of 9 measurable sides; one index side has < 8 fixed vertices): Z-Anatomy origin lies on the flexion axis (0 mm dorsal), no cam effect.
-- FAIL tissue in bone: 13 presets 0.22-1.54 % (fist 0.78, was 1.86): volar finger tissue at flexion creases 2-3 mm, thumb into palm fat (Finkelstein), pronation 1.28 % (twist skinning). Pulley gap FDS4 at A1 1.5-1.9 mm.
-- fps: mean 3.7-4.2 ms, but soft-tissue frames 12-18 ms (realistic 95th pct 16 ms FAIL) -> may drop frames on Quest while animating.
+## Known problems
+- Not yet tried on a real Quest: real joint centres differ from the model (wrist point, finger lengths) -> nudges; panel shows the honest mean/max.
+- DIP is the noisiest angle (short bone): single raw frame up to 27° with 2 mm noise; filtered ≤ 7.6°.
+- Worst pose with noise: Key pinch, joint distance mean 5.2 / max 10.5 mm vs the true joints.
+- Hands-only palm-up menu (item 5) not built: in H1 press buttons with the controller trigger or point + pinch.
+- Tissues do not move in overlay mode yet (bones only, as planned). E4 failures unchanged (MCP collaterals, tissue in bone).
 
 ## Next step
-- Your choice: (a) move MCP collateral origins dorsal (re-bind) or accept; (b) corrective offsets at finger creases + pronation (dual-quaternion or more twist joints); (c) spread soft-tissue update over frames for Quest.
+- H2: ghost/outline skin, layer buttons, 3 landmarks, Freeze, spread tissue updates. Suggest adding the palm-up fingertip menu (item 5) to H2.
 
 ## Key files
-- tools/check_motion.mjs, motion_tests.js (tests), motion_inside.js (bone depth); js/nervetree.js, cables.js, move.js; assets/presets.json.
+- js/handtrack.js, js/overlay.js; tools/check_overlay.mjs, tools/overlay_tests.js; docs/OVERLAY.md, docs/OVERLAY_CHECK.md.

@@ -10,3 +10,4 @@ WORKING RULES
 - At the end of each phase, rewrite docs/PROGRESS.md (max 30 lines) with: Done, Decisions (with numbers), Known problems, Next step, Key files.
 - When compacting, keep file names, measurements, decisions and open problems.
 - Movement plan: docs/MOTION.md (Phases E1-E4)
+- Overlay plan: docs/OVERLAY.md (Phases H1-H3)
