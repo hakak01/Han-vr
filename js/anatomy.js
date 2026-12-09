@@ -156,6 +156,7 @@ export class Anatomy {
   updateClip() {
     const c = this.clip;
     if (c.mode === 'off') { this.worldPlane.set(new THREE.Vector3(0, 1, 0), 1e6); return; }
+    if (c.mode === 'custom') return;            // plane set by its owner (overlay.js: forearm cut)
     const n = AXES[c.mode].clone(), k = c.mode === 'sagittal' ? 'x' : c.mode === 'axial' ? 'y' : 'z';
     const p = new THREE.Vector3(); p[k] = this.box.min[k] + c.pos * (this.box.max[k] - this.box.min[k]);
     if (c.flip) n.negate();

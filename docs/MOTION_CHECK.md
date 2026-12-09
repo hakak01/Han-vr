@@ -163,7 +163,7 @@ Kapandji 3-6 pulp gap 8.0-8.1 mm (150-166 deg). Not reached (gap to target): Kap
 
 ## Phase E4: accuracy test (tools/check_motion.mjs, headless Chromium on the live viewer code)
 
-Run 2026-11-25. Pass = within 25 % unless stated. Excursion reference = ARMS model (McFarland 2023) scaled to our hand (user decision 2026-11-24); Wehbe & Hunter 1985 (in vivo) shown with the % difference.
+Run 2026-12-09. Pass = within 25 % unless stated. Excursion reference = ARMS model (McFarland 2023) scaled to our hand (user decision 2026-11-24); Wehbe & Hunter 1985 (in vivo) shown with the % difference.
 
 | test | published | model | pass |
 |---|---|---|---|
@@ -222,8 +222,8 @@ fps estimate (desktop CPU of this run; I test on the Quest): "Full fist" animate
 
 | view | JS ms per frame: mean / 95th pct / max | draw calls | triangles | pass |
 |---|---|---|---|---|
-| present | 3.74 / 12.00 / 16.7 | 413 | 363702 | PASS |
-| realistic | 4.08 / 16.10 / 18.3 | 413 | 363702 | FAIL |
-| cadaver | 4.18 / 12.70 / 16.9 | 413 | 363702 | PASS |
+| present | 4.11 / 9.70 / 14.2 | 413 | 363702 | PASS |
+| realistic | 3.67 / 9.40 / 11.6 | 413 | 363702 | PASS |
+| cadaver | 3.48 / 8.70 / 12.9 | 413 | 363702 | PASS |
 
-E4 failed: MCP collateral ligament thumb side B: length MCP 0 -> 50 (mm); MCP collateral ligament index side A: length MCP 0 -> 90 (mm); MCP collateral ligament middle side A: length MCP 0 -> 90 (mm); MCP collateral ligament middle side B: length MCP 0 -> 90 (mm); MCP collateral ligament ring side A: length MCP 0 -> 90 (mm); MCP collateral ligament ring side B: length MCP 0 -> 90 (mm); MCP collateral ligament little side A: length MCP 0 -> 90 (mm); MCP collateral ligament little side B: length MCP 0 -> 90 (mm); preset Full fist; preset Hook fist; preset Straight fist; preset Intrinsic plus; preset Claw (intr. minus); preset Tip pinch; preset Key pinch; preset Finkelstein; preset Phalen; preset Reverse Phalen; preset Dart-thrower's; preset Pronation-supination; preset Kapandji 4; fps realistic
+E4 failed: MCP collateral ligament thumb side B: length MCP 0 -> 50 (mm); MCP collateral ligament index side A: length MCP 0 -> 90 (mm); MCP collateral ligament middle side A: length MCP 0 -> 90 (mm); MCP collateral ligament middle side B: length MCP 0 -> 90 (mm); MCP collateral ligament ring side A: length MCP 0 -> 90 (mm); MCP collateral ligament ring side B: length MCP 0 -> 90 (mm); MCP collateral ligament little side A: length MCP 0 -> 90 (mm); MCP collateral ligament little side B: length MCP 0 -> 90 (mm); preset Full fist; preset Hook fist; preset Straight fist; preset Intrinsic plus; preset Claw (intr. minus); preset Tip pinch; preset Key pinch; preset Finkelstein; preset Phalen; preset Reverse Phalen; preset Dart-thrower's; preset Pronation-supination; preset Kapandji 4

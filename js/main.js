@@ -9,6 +9,7 @@ import { Menus } from './menu.js';
 import { XR } from './xr.js';
 import { Realism } from './tissues.js';
 import { Move } from './move.js';
+import { Overlay } from './overlay.js';
 
 const GLB_SIZE = 4.7e6;   // hand_rig.glb (all structures, skinned): loading bar if the server gives no size
 const app = { fps: 0 };
@@ -51,6 +52,7 @@ async function load() {
   A.onChange = () => app.menus && app.menus.buildInfo();
   app.menus.menu.attachDom('menuCanvas'); app.menus.info.attachDom('infoCanvas');
   app.xr = new XR(app);
+  app.overlay = new Overlay(app);   // Hand overlay mode (docs/OVERLAY.md)
   resetView();
   renderer.compile(scene, camera);
   document.getElementById('loading').style.display = 'none';
@@ -77,7 +79,7 @@ Object.assign(app, {
   resetView, focus,
   inXR: () => !!(app.xr && app.xr.mode),
   exitXR: () => app.xr && app.xr.end(),
-  onXREnd: () => { app.xr.cursor.visible = false; resetView(); },
+  onXREnd: () => { if (app.overlay) app.overlay.stop(); app.xr.cursor.visible = false; resetView(); },
 });
 
 // menu button (show/hide the on-screen menu)
@@ -113,7 +115,8 @@ renderer.setAnimationLoop(() => {
     if (app.menus && (app.menus.tab === 'tools' || app.menus.tab === 'move')) app.menus.refresh();
   }
   if (app.xr) app.xr.update(dt);
-  if (app.move) app.move.update(dt);
+  if (app.overlay && app.overlay.on) app.overlay.update(dt);   // drives the pose itself (bones only)
+  else if (app.move) app.move.update(dt);
   if (app.realism) app.realism.update();
   if (!app.inXR()) controls.update();
   if (app.anatomy) { root.updateMatrixWorld(); app.anatomy.updateClip(); }

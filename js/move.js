@@ -119,8 +119,8 @@ export class Move {
   // bones always; soft tissue (cables, vertex offsets, aids) unless soft = false. The skin carries the soft tissue
   // with the bones every frame, so offsets one or two frames old are not visible while animating.
   apply(soft = true) {
-    const { list } = this.rig.solve(this.pose);
-    this.mats = list;
+    const { W, list } = this.rig.solve(this.pose);
+    this.mats = list; this.W = W;
     this.bones.forEach((b, i) => { if (b) { b.matrix.copy(list[i]); b.matrixWorldNeedsUpdate = true; } });
     this.tissue.spheres(list);
     this.dirty = false; this.version++; this.softDirty = !soft;

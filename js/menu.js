@@ -71,6 +71,8 @@ export class Menus {
     else p.text(20, 120, 'Loading the rig…', { size: 24, color: '#9aa' });
   }
 
+  tab_overlay(p) { this.app.overlay.ui(p); }   // Hand overlay page (js/overlay.js), opened from Tools
+
   tab_tools(p) {
     const A = this.A, c = A.clip; let y = 90;
     p.text(20, y + 10, 'Cross-section (clipping plane)', { size: 22, bold: true }); y += 34;
@@ -97,6 +99,8 @@ export class Menus {
     p.button(15, y, 300, 56, 'Show all', () => { A.showAll(); this.refresh(); });
     p.button(325, y, 300, 56, 'Reset view', () => this.app.resetView()); y += 66;
     if (this.app.inXR()) p.button(15, y, 610, 60, 'Exit VR / MR', () => this.app.exitXR(), { active: true, color: '#b03030' });
+    if (this.app.inXR() && this.app.overlay) p.button(15, y + 66, 610, 52, this.app.overlay.on ? 'Hand overlay: controls' : 'Hand overlay (right hand, MR)',
+      () => this.app.overlay.open(), { active: this.app.overlay.on, color: '#1f8a5a' });
     p.text(625, 785, this.app.fps ? this.app.fps + ' fps' : '', { size: 18, align: 'right', color: '#9aa' });
   }
 
