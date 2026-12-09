@@ -4,15 +4,15 @@
 import * as THREE from 'three';
 import { ANGLE_DOFS } from '/js/handtrack.js';
 
-const S_TRUE = 1.07, DT = 1 / 72, NOISE = 0.002;          // noise: Gaussian, 2 mm RMS (3D) per joint per frame
+export const S_TRUE = 1.07, DT = 1 / 72, NOISE = 0.002;          // noise: Gaussian, 2 mm RMS (3D) per joint per frame
 let seed = 7;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
-const randQ = () => new THREE.Quaternion(gauss(), gauss(), gauss(), gauss()).normalize();
-const place = (q) => new THREE.Matrix4().compose(new THREE.Vector3(0.1 + 0.2 * rnd(), 1 + 0.2 * rnd(), -0.4), q, new THREE.Vector3().setScalar(S_TRUE));
+export const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+export const randQ = () => new THREE.Quaternion(gauss(), gauss(), gauss(), gauss()).normalize();
+export const place = (q) => new THREE.Matrix4().compose(new THREE.Vector3(0.1 + 0.2 * rnd(), 1 + 0.2 * rnd(), -0.4), q, new THREE.Vector3().setScalar(S_TRUE));
 
 // 25 joint matrices (XRFrame.fillPoses layout) for a rig pose; G: hand frame -> world. -Z along the bone, +Y dorsal.
-function joints(ov, pose, G, noise = 0) {
+export function joints(ov, pose, G, noise = 0) {
   const T = ov.track, W = ov.app.move.rig.solve(pose).W, P = T.modelJoints(W), Hi = W['Capitate bone'].clone().invert();
   const buf = new Float32Array(400), q = new THREE.Quaternion(), m = new THREE.Matrix4(), x = new THREE.Vector3(), y = new THREE.Vector3();
   const Pw = P.map((p) => p.clone().applyMatrix4(Hi).applyMatrix4(G));

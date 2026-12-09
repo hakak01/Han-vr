@@ -140,14 +140,14 @@ export class TissueMove {
     return it;
   }
 
-  // M: skin-joint matrices (Rig.solve().list); cables already updated for this pose
-  update(M, pose) {
+  // M: skin-joint matrices (Rig.solve().list); cables already updated for this pose. only: these items, no skip
+  update(M, pose, only = null) {
     const E = M.map((x) => x.elements), C = this.cables, fr = new Float64Array(12), B = new Float64Array(12), cab = this.cab;
     const bul = {};                                  // constant-volume bulge per muscle: r x 1/sqrt(axial scale)
     for (const [k, mu] of Object.entries(cab.muscles)) bul[k] = 1 / Math.sqrt(Math.max((mu.L + (C.muscle[k] || 0)) / mu.L, 0.3)) - 1;
     const ch = C.changed;
-    for (const it of this.items) {
-      if (!it.bones.some((j) => ch[j]) && ![...it.cabs].some((c) => c.fresh)) continue;   // nothing it depends on moved
+    for (const it of only || this.items) {
+      if (!only && !it.bones.some((j) => ch[j]) && ![...it.cabs].some((c) => c.fresh)) continue;   // nothing it depends on moved
       const { k, idx, rest, J, W, cid, cb, sl, sh, Qi, delta, L, kind, ax, perp, ref } = it;
       let sv = null;
       if (L) { const e = E[this.rig.index[L.bone]], d = L.dir, f = L.max_m * Math.min(Math.max(this.rig.value(pose, L.dof) / 90, 0), 1);

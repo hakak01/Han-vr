@@ -5,7 +5,8 @@ const PATTERNS = { none: 0, porous: 1, fibre: 2, fascicle: 3, mottle: 4, lobule:
 
 const NOISE = /* glsl */`
 uniform vec3 uAxis; uniform float uScale; uniform float uAlong; uniform float uStrength; uniform vec3 uCut;
-varying vec3 vNPos;
+uniform vec4 uSpot; uniform vec3 uSpotB; uniform vec3 uSpotC; uniform vec4 uFade; uniform vec2 uFadeW;
+varying vec3 vNPos; varying vec3 vFadeP;
 float hsh(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vnoise(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(hsh(i), hsh(i + vec3(1,0,0)), f.x), mix(hsh(i + vec3(0,1,0)), hsh(i + vec3(1,1,0)), f.x), f.y),
@@ -38,7 +39,18 @@ float patN = 0.5;
     patN = 1.0 - d1 * 0.6;
     diffuseColor.rgb *= (1.0 - uStrength * septum) * (0.9 + 0.2 * patN); }
 #endif
+float spotK = 0.0;                 // landmark highlight: inside the capsule uSpot.xyz-uSpotB (model space, w = radius)
+if (uSpot.w > 0.0) { vec3 sab = uSpotB - uSpot.xyz; float sh = clamp(dot(vNPos - uSpot.xyz, sab) / max(dot(sab, sab), 1e-12), 0.0, 1.0);
+  spotK = 1.0 - smoothstep(0.8 * uSpot.w, uSpot.w, distance(vNPos, uSpot.xyz + sh * sab));
+  diffuseColor.rgb = mix(diffuseColor.rgb, uSpotC, spotK); }
 `;
+// Overlay forearm fade: dithered (screen-door) fade from uFadeW.x to uFadeW.y metres proximal to the wrist plane uFade
+const FADE_CODE = /* glsl */`
+if (uFadeW.y > 0.0) { float fa = 1.0 - smoothstep(uFadeW.x, uFadeW.y, dot(uFade.xyz, vFadeP) - uFade.w);
+  if (fa < fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard; }
+`;
+// shared by every 'present' material (js/overlay.js sets them): plane (world normal towards the elbow, offset), widths
+export const FADE = { uFade: { value: new THREE.Vector4(0, 1, 0, 0) }, uFadeW: { value: new THREE.Vector2(0, 0) } };
 
 function patch(shader, mat) {
   const u = mat.userData.u;
@@ -46,11 +58,14 @@ function patch(shader, mat) {
   shader.defines = shader.defines || {};
   shader.defines.PATTERN = mat.userData.pattern;
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nuniform mat4 uNoiseMat; varying vec3 vNPos;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvNPos = (uNoiseMat * vec4(transformed, 1.0)).xyz;');
+    .replace('#include <common>', '#include <common>\nuniform mat4 uNoiseMat; varying vec3 vNPos; varying vec3 vFadeP;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvNPos = (uNoiseMat * vec4(transformed, 1.0)).xyz;')
+    .replace('#include <project_vertex>', '#include <project_vertex>\nvFadeP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', '#include <common>\n' + NOISE)
+    .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + FADE_CODE)
     .replace('#include <color_fragment>', '#include <color_fragment>\n' + PATTERN_CODE)
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += 0.4 * spotK * uSpotC;')
     .replace('#include <roughnessmap_fragment>',
       '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + uStrength * (patN - 0.5), 0.04, 1.0);')
     .replace('#include <opaque_fragment>',
@@ -110,6 +125,7 @@ export function makeMaterial(look, key, mesh, noiseMat, clipPlanes) {
       uScale: { value: L.patternScale || 1000 }, uAlong: { value: L.patternAlong || 50 },
       uStrength: { value: L.patternStrength || 0 },
       uCut: { value: new THREE.Color(L.color).multiplyScalar(0.8) },
+      uSpot: { value: new THREE.Vector4(0, 0, 0, 0) }, uSpotB: { value: new THREE.Vector3() }, uSpotC: { value: new THREE.Color(1, 1, 1) }, ...FADE,
     },
   };
   mat.onBeforeCompile = (shader) => patch(shader, mat);

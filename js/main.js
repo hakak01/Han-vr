@@ -115,11 +115,12 @@ renderer.setAnimationLoop(() => {
     if (app.menus && (app.menus.tab === 'tools' || app.menus.tab === 'move')) app.menus.refresh();
   }
   if (app.xr) app.xr.update(dt);
-  if (app.overlay && app.overlay.on) app.overlay.update(dt);   // drives the pose itself (bones only)
+  if (app.overlay && app.overlay.on) app.overlay.update(dt);   // drives the pose itself (tissues: js/spread.js)
   else if (app.move) app.move.update(dt);
   if (app.realism) app.realism.update();
   if (!app.inXR()) controls.update();
   if (app.anatomy) { root.updateMatrixWorld(); app.anatomy.updateClip(); }
+  if (app.overlay && app.overlay.on) app.overlay.late();        // landmark labels + dots on the posed model
   renderer.render(scene, camera);
 });
 
