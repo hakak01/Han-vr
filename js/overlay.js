@@ -15,7 +15,7 @@ import { overlayPage, palmButtons } from './overlaymenu.js';
 
 const KEY = 'hanvr.overlay.v1', LOST = 0.3, FOREARM = 0.08;
 export const LABEL = 'Approximate – for learning only';
-export const BUILD = 'H2.1 (12 Dec 2026)';            // shown on the overlay page: tells an old cached copy apart
+export const BUILD = 'H2.2 (12 Dec 2026)';            // shown on the overlay page: tells an old cached copy apart
 
 export class Overlay {
   constructor(app) {

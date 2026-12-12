@@ -11,13 +11,15 @@ export class XR {
     this.ray = new THREE.Raycaster();
     r.xr.enabled = true; r.xr.setReferenceSpaceType('local-floor');
     const factory = new XRControllerModelFactory();
-    for (let i = 0; i < 2; i++) {
+    // 4 slots, not 2: the Quest can add the hands BEFORE it removes the controllers (hands land in slots 2-3);
+    // three.js only connects an input source to a slot that exists, so with 2 slots the hands were never linked.
+    for (let i = 0; i < 4; i++) {
       const ctrl = r.xr.getController(i), grip = r.xr.getControllerGrip(i);
       grip.add(factory.createControllerModel(grip));
       app.scene.add(ctrl, grip);
       const h = { ctrl, grip, hand: null, source: null };
       ctrl.addEventListener('connected', (e) => this.connect(h, e.data));
-      ctrl.addEventListener('disconnected', () => { h.hand = null; h.source = null; });
+      ctrl.addEventListener('disconnected', () => { if (this.hands[h.hand] === h) delete this.hands[h.hand]; h.hand = null; h.source = null; this.grabbing.delete(h); });
       ctrl.addEventListener('selectstart', () => this.trigger(h, true));
       ctrl.addEventListener('selectend', () => this.trigger(h, false));
       // squeeze: grab a bone (Move tab, grab.js) or else move / zoom the model
