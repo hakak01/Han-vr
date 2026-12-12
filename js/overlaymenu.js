@@ -2,7 +2,7 @@
 // the left-palm menu (js/palmmenu.js). State changes go through js/overlay.js.
 import { CAL } from './handtrack.js';
 import { OV_LAYERS, SKIN_MODES, GHOST_MAX } from './ovlook.js';
-import { LABEL } from './overlay.js';
+import { LABEL, BUILD } from './overlay.js';
 
 const SKIN_LABEL = { ghost: 'Ghost', outline: 'Outline', off: 'Off' };
 
@@ -28,7 +28,10 @@ export function overlayPage(ov, p) {
   p.button(325, y, 300, 56, 'Stop overlay', () => ov.stop(), { active: true, color: '#b03030' }); y += 66;
   const S = ov.spread.stats;
   p.text(20, y + 8, `Tissue update: ${S.jobs} jobs, every ${S.framesPerCycle || '–'} frames (shown layers only)`, { size: 17, color: '#9aa' }); y += 24;
-  p.text(20, y + 8, 'Left palm up = small menu; touch it with your right index tip.', { size: 17, color: '#9aa' });
+  p.text(20, y + 8, 'Left palm up = small menu; touch it with your right index tip.', { size: 17, color: '#9aa' }); y += 24;
+  const I = ov.inputs || {}, yes = (b) => b ? 'seen' : 'NOT seen';
+  p.text(20, y + 8, `Quest sends: right hand ${yes(I.right)}, left hand ${yes(I.left)}, controllers ${I.ctrls || 0}   ·   build ${BUILD}`,
+    { size: 17, color: I.right ? '#9aa' : '#ffb070' });
 }
 
 function fitPage(ov, p) {

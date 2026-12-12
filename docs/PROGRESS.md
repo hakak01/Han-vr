@@ -1,8 +1,9 @@
-# PROGRESS (updated 2026-12-09)
+# PROGRESS (updated 2026-12-12)
 
 ## Done
 - Phases A-C, E1-E4 movement (docs/MOTION.md, MOTION_CHECK.md); H1 tracking to rig (docs/OVERLAY.md).
 - Phase H2 Look, landmarks, speed: ghost skin (0-60 %) or outline only; layer buttons Bones / Tendons / Nerves / Vessels / Pulleys; forearm fades out 4.5-8 cm from the wrist; 3 landmarks (Next landmark); Freeze; tissue updates of the shown layers spread over frames; left-palm menu pressed with the right index tip (spec item 5).
+- H2.1 fix (user: "button does nothing"): with controllers held the model hid after 0.3 s and "Tracking lost" was drawn at the floor. Now: help label 45 cm in front of the eyes (controllers / left only / no hand), page line "Quest sends: right hand, left hand, controllers N · build H2.1", errors caught and shown (no frozen XR loop). Checked in Meta's IWER Quest 3 emulator (data/raw/npm/iwer): button by pinch and by trigger, controllers -> hands: overlay tracks.
 - Test: `node tools/check_overlay.mjs` (H1 + new tools/overlay_tests2.js) -> docs/OVERLAY_CHECK.md: H1 and H2 all PASS. check_motion.mjs: only timing rows changed.
 
 ## Decisions
@@ -15,14 +16,14 @@
 - Look choices saved with calibration in localStorage 'hanvr.overlay.v1'.
 
 ## Known problems
-- Not yet tried on a real Quest (H1 or H2): palm-menu angles/distances and label sizes may need tuning.
+- Overlay still not seen working on the real Quest; cause unknown (emulator works). Suspects: Quest stays on controllers (auto-switch off), old cached files. Palm-menu angles/distances and label sizes may need tuning.
 - The model's flexor retinaculum does not reach the hook of hamate (9.1 mm gap), scaphoid tubercle (6.8), trapezial ridge (5.2); pisiform 1.5 mm. Trapezial ridge point is least sure (broad 12 x 15 mm palmar cap).
 - Skin over the A1 pulleys is thin in the model: little 1.2 mm, thumb 2.7, ring 2.9 (index 4.8, middle 6.7).
 - "Tendons" shows the whole Muscles & tendons layer; sheaths have no button. Labels may overlap when the hand is seen edge-on.
 - Quest CPU is slower: same 3 ms budget, so tissue lags more frames (bones never lag). E4 failures unchanged.
 
 ## Next step
-- Test H2 on the Quest 3. H3 only when asked: touch a landmark with the left index tip, quiz, mirrored left-hand model, wrist slider.
+- User reads the new label / "Quest sends" line on the Quest and reports it; then fix the real cause. H3 only when asked: touch a landmark with the left index tip, quiz, mirrored left-hand model, wrist slider.
 
 ## Key files
 - js/overlay.js, overlaymenu.js, ovlook.js, landmarks.js, spread.js, palmmenu.js, handtrack.js; js/looks.js (uSpot, fade); tools/check_overlay.mjs, overlay_tests2.js; docs/OVERLAY_CHECK.md.
