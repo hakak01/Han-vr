@@ -15,13 +15,14 @@ import { overlayPage, palmButtons } from './overlaymenu.js';
 
 const KEY = 'hanvr.overlay.v1', LOST = 0.3, FOREARM = 0.08;
 export const LABEL = 'Approximate – for learning only';
+export const BUILD = 'H2.1 (12 Dec 2026)';            // shown on the overlay page: tells an old cached copy apart
 
 export class Overlay {
   constructor(app) {
     this.app = app; this.on = false; this.track = new HandTrack(app.move.rig);
     this.buf = new Float32Array(16 * 25); this.bufL = new Float32Array(16 * 25); this.hands = {};
     this.lost = 0; this.err = null; this.state = 'off'; this.lastDraw = 0; this.frozen = false; this.page = 'main';
-    this.label = new Panel(640, 150, 0.12); this.label.mesh.visible = false; app.scene.add(this.label.mesh);
+    this.label = new Panel(640, 230, 0.14); this.label.mesh.visible = false; app.scene.add(this.label.mesh);
     this.M = new THREE.Matrix4(); this.S = new THREE.Vector3(); this.eye = new THREE.Vector3();
     this.spread = new Spread(app.move); this.look = new OverlayLook(app); this.marks = new Landmarks(app);
     this.palm = new PalmMenu(app, (p) => palmButtons(this, p));
@@ -51,6 +52,7 @@ export class Overlay {
     const g = A.center.children[0];                      // glTF scene: the bones' matrices are in its space
     this.innerInv = root.matrixWorld.clone().invert().multiply(g.matrixWorld).invert();
     this.track.reset(); if (!this.track.scale) this.track.startCal();
+    this.placedOnce = false; this.crash = null;
     this.on = true; this.lost = 0; this.state = 'waiting'; this.frozen = false; this.page = 'main'; this.spread.refresh();
   }
   stop() {
@@ -75,7 +77,9 @@ export class Overlay {
     this.right = this.left = null;
     const r = this.app.renderer, frame = r.xr.getFrame && r.xr.getFrame(), ref = r.xr.getReferenceSpace();
     if (!frame || !ref) return;
+    const inp = this.inputs = { right: false, left: false, ctrls: 0 };   // what the Quest sends (for the help text)
     for (const s of frame.session.inputSources) {
+      if (!s.hand && s.gamepad) inp.ctrls++;
       if (!s.hand || (s.handedness !== 'right' && s.handedness !== 'left')) continue;
       const k = s.handedness, buf = k === 'right' ? this.buf : this.bufL, H = this.hands[k] ||= {};
       if (H.hand !== s.hand) { H.hand = s.hand; H.spaces = XR_JOINTS.map((n) => s.hand.get(n)); }
@@ -83,11 +87,19 @@ export class Overlay {
       if (frame.fillPoses) ok = frame.fillPoses(H.spaces, ref, buf);
       else for (let i = 0; i < 25 && ok; i++) { const p = frame.getJointPose(H.spaces[i], ref); if (p) buf.set(p.transform.matrix, 16 * i); else ok = false; }
       if (ok) this[k] = buf;
+      inp[k] = true;
     }
   }
   update(dt) {
-    if (this.app.inXR()) this.read(); else this.right = this.left = null;
-    this.frame(this.right, this.left, dt);
+    // a thrown error would stop the whole XR frame loop (frozen picture): catch it and show it on the label instead
+    try {
+      if (this.app.inXR()) this.read(); else this.right = this.left = null;
+      this.frame(this.right, this.left, dt);
+    } catch (e) {
+      if (!this.crash) console.error(e);
+      this.crash = (e && e.message || String(e)).slice(0, 120);
+      try { this.drawLabel(); } catch (e2) { /* ignore */ }
+    }
   }
   // everything after the XR read (tools/overlay_tests*.js call this with synthetic joints)
   frame(right, left, dt) {
@@ -114,7 +126,7 @@ export class Overlay {
     const W = mv.W, P = T.place;
     this.M.compose(P.t, P.q, this.S.setScalar(P.s)).multiply(W['Capitate bone'].clone().invert()).multiply(this.innerInv);
     this.M.decompose(root.position, root.quaternion, root.scale);
-    root.visible = true;
+    root.visible = true; this.placedOnce = true;
     // forearm: keep only the last 8 cm (plane normal = distal direction of the radius)
     const n = T.distal.clone().applyQuaternion(P.q), w = T.toWorld(T.D[0].p);
     this.look.setFade(n.clone().negate(), w);
@@ -125,10 +137,16 @@ export class Overlay {
   // ---- label above the hand + menu page ----------------------------------------------------------------------
   statusText() {
     const T = this.track, c = T.cal;
-    if (this.state === 'lost') return 'Tracking lost';
+    if (this.crash) return 'Error: ' + this.crash;
     if (this.frozen) return 'Frozen: full detail. Press Freeze again to follow your hand.';
-    if (this.state === 'waiting') return 'Put the controllers down and show your right hand';
-    if (c) return `Calibrating: right hand flat, palm down, fingers together ${c.t.toFixed(1)} / ${CAL.seconds} s`;
+    if (this.state === 'lost' || this.state === 'waiting') {
+      const I = this.inputs || {}, head = this.state === 'lost' ? 'Tracking lost. ' : '';
+      if (I.ctrls) return head + 'The Quest is using the CONTROLLERS. Put both down and hold up your right hand. ' +
+        'If nothing changes, turn on auto-switch to hands in Quest Settings (hand tracking).';
+      if (I.left && !I.right) return head + 'Only your LEFT hand is seen. Hold your RIGHT hand up, palm down, 30-50 cm in front of you.';
+      return head + 'Hold your RIGHT hand up, palm down, 30-50 cm in front of your eyes, in good light.';
+    }
+    if (c) return `Calibrating: right hand flat, palm down, fingers together ${c.t.toFixed(1)} / ${CAL.seconds} s (the model already follows your hand)`;
     return this.err ? `Joint fit: mean ${this.err.mean.toFixed(1)} mm, max ${this.err.max.toFixed(1)} mm` : '';
   }
   drawLabel() {
@@ -137,12 +155,16 @@ export class Overlay {
     if (!m.visible) return;
     p.clear();
     p.text(320, 40, LABEL, { size: 30, bold: true, align: 'center', color: '#ffd24a' });
-    p.text(320, 100, this.statusText(), { size: 24, align: 'center', color: this.state === 'lost' ? '#ff7070' : '#dde' });
+    const bad = this.crash || this.state === 'lost' || this.state === 'waiting';
+    p.text(320, 90, this.statusText(), { size: 24, align: 'center', color: bad ? '#ff7070' : '#dde', wrap: 600, maxLines: 4 });
     p.draw();
-    if (this.state === 'lost') return;                   // keep the last place, so "Tracking lost" stays readable
+    const cam = this.app.renderer.xr.getCamera(), eye = new THREE.Vector3(); cam.getWorldPosition(eye);
+    if (bad || !this.placedOnce) {                       // no hand yet / lost: put the message 45 cm in front of the eyes
+      const q = cam.getWorldQuaternion(new THREE.Quaternion());
+      m.position.copy(eye).add(new THREE.Vector3(0, -0.08, -0.45).applyQuaternion(q)); m.lookAt(eye); return;
+    }
     const P = T.place, mid = T.toWorld(T.D[0].p.clone().add(T.D[11].p).multiplyScalar(0.5));
-    m.position.copy(mid).addScaledVector(T.palmar.clone().applyQuaternion(P.q), -0.07);
-    const cam = this.app.renderer.xr.getCamera(), eye = new THREE.Vector3(); cam.getWorldPosition(eye); m.lookAt(eye);
+    m.position.copy(mid).addScaledVector(T.palmar.clone().applyQuaternion(P.q), -0.07); m.lookAt(eye);
   }
   ui(p) { overlayPage(this, p); }
 

@@ -2,7 +2,7 @@
 
 ## H1: tracking to rig
 
-Run 2026-12-09 with `node tools/check_overlay.mjs` (headless Chromium, live viewer code). For each preset key pose the rig is posed, 25 WebXR joint poses are made from the posed bones (random rotation and position, hand 7 % larger than the model), and fed through js/overlay.js (process) and js/handtrack.js. Angles compared: MCP2-5 flexion and abduction, PIP2-5, DIP2-5, thumb CMC FE/AA, thumb MCP, thumb IP (20). Noise = Gaussian, 2 mm RMS per joint per frame, new each frame, 36 frames (0.5 s at 72 Hz) through the one-euro filter. Joint distance = 21 joint centres (all but CMC2-5), model vs tracked.
+Run 2026-12-12 with `node tools/check_overlay.mjs` (headless Chromium, live viewer code). For each preset key pose the rig is posed, 25 WebXR joint poses are made from the posed bones (random rotation and position, hand 7 % larger than the model), and fed through js/overlay.js (process) and js/handtrack.js. Angles compared: MCP2-5 flexion and abduction, PIP2-5, DIP2-5, thumb CMC FE/AA, thumb MCP, thumb IP (20). Noise = Gaussian, 2 mm RMS per joint per frame, new each frame, 36 frames (0.5 s at 72 Hz) through the one-euro filter. Joint distance = 21 joint centres (all but CMC2-5), model vs tracked.
 
 PASS (docs/OVERLAY.md): every angle within 3° (no noise) and 10° (2 mm noise); mean joint distance ≤ 3 mm; overlay JS ≤ 3 ms mean.
 
@@ -41,7 +41,7 @@ Ring / little CMC cupping (estimated in the fit, not in the pass rule): worst er
 
 Filter lag (MCP2-5 flexion ramps, no noise; one-euro min cutoff 1 Hz, beta 0.05): 150°/s -> 11.1 ms; 300°/s -> 7.6 ms.
 
-Overlay JS per frame (process: angles, fit, filters, rig solve, bone matrices, error; + scene matrices), neutral <-> full fist with 2 mm noise, 216 frames, desktop CPU of this run: mean 0.18 ms, 95th pct 0.30 ms, max 0.6 ms: PASS.
+Overlay JS per frame (process: angles, fit, filters, rig solve, bone matrices, error; + scene matrices), neutral <-> full fist with 2 mm noise, 216 frames, desktop CPU of this run: mean 0.25 ms, 95th pct 0.40 ms, max 0.7 ms: PASS.
 
 H1 failed: none
 
@@ -53,18 +53,18 @@ PASS (docs/OVERLAY.md): mean ≤ 5 ms and 95th percentile ≤ 11 ms with one lay
 
 | shown | structures | tissue jobs | frames per full tissue update | mean (ms) | 95th pct (ms) | max (ms) | pass |
 |---|---|---|---|---|---|---|---|
-| Bones only | 50 | 2 | 1.0 | 0.27 | 0.50 | 1.2 | info |
-| Bones + tendons | 104 | 71 | 2.3 | 2.60 | 4.00 | 5.0 | PASS |
-| Bones + nerves | 81 | 94 | 1.0 | 2.36 | 2.90 | 3.5 | PASS |
-| Bones + vessels | 84 | 119 | 1.2 | 2.69 | 3.50 | 4.0 | PASS |
-| Bones + pulleys | 88 | 2 | 1.0 | 0.32 | 0.50 | 0.9 | PASS |
-| All five layers | 207 | 280 | 3.6 | 2.95 | 3.70 | 5.4 | info |
-| Bones + tendons + carpal tunnel landmark | 108 | 86 | 2.0 | 2.59 | 3.60 | 4.0 | info |
+| Bones only | 50 | 2 | 1.0 | 0.31 | 0.50 | 0.8 | info |
+| Bones + tendons | 104 | 71 | 2.4 | 2.87 | 4.10 | 11.3 | PASS |
+| Bones + nerves | 81 | 94 | 1.0 | 2.34 | 3.10 | 3.5 | PASS |
+| Bones + vessels | 84 | 119 | 1.6 | 2.34 | 3.50 | 5.0 | PASS |
+| Bones + pulleys | 88 | 2 | 1.0 | 0.29 | 0.50 | 1.2 | PASS |
+| All five layers | 207 | 280 | 3.7 | 2.97 | 3.70 | 4.0 | info |
+| Bones + tendons + carpal tunnel landmark | 108 | 86 | 2.1 | 2.85 | 3.70 | 4.4 | info |
 
-For comparison, the normal full soft-tissue update of every layer (move.js), every frame: mean 6.71 ms, 95th pct 7.70 ms.
+For comparison, the normal full soft-tissue update of every layer (move.js), every frame: mean 8.37 ms, 95th pct 10.30 ms.
 
 Spread update = normal update: tendons shown, after Freeze, 42 tissue meshes, largest vertex difference 0.0e+0 mm: PASS.
-Freeze: pose kept, all shown tissue updated in the same frame (4.0 ms): PASS; stays visible with no hand: PASS; after Follow, no hand for 0.4 s -> hidden, "Tracking lost": PASS.
+Freeze: pose kept, all shown tissue updated in the same frame (5.2 ms): PASS; stays visible with no hand: PASS; after Follow, no hand for 0.4 s -> hidden, "Tracking lost": PASS.
 Left-palm menu: shown palm up PASS; no press at 6 cm PASS; fingertip touch presses Freeze PASS; holding does not repeat PASS; hidden palm down PASS; hidden without a left hand PASS.
 Shaders (outline skin, ghost skin, 3 landmarks, forearm fade), rendered: WebGL errors 0: PASS. Stop restores layers, clip and materials: PASS.
 
